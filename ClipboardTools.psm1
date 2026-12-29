@@ -3,6 +3,9 @@
 function Out-ClipboardToPrinter {
     [CmdletBinding()]
     param(
+        [ValidateSet('Default', 'Portrait', 'Landscape')]
+        [string]$Orientation,
+
         [switch]$NoConfirmation
     )
 
@@ -115,6 +118,26 @@ function Out-ClipboardToPrinter {
             })
         }
 
+        # Determine orientation: explicit parameter wins; otherwise ask the user
+        # (unless printing silently, in which case the printer default is kept)
+        if (-not $PSBoundParameters.ContainsKey('Orientation')) {
+            if ($NoConfirmation) {
+                $Orientation = 'Default'
+            } else {
+                $answer = Read-Host "Paper orientation? [D]efault, [P]ortrait or [L]andscape"
+                switch -Regex ($answer.Trim().ToLower()) {
+                    '^(p|portrait|hochformat)' { $Orientation = 'Portrait' }
+                    '^(l|landscape|quer)' { $Orientation = 'Landscape' }
+                    default { $Orientation = 'Default' }
+                }
+            }
+        }
+
+        if ($Orientation -ne 'Default') {
+            $printDoc.DefaultPageSettings.Landscape = ($Orientation -eq 'Landscape')
+            Write-Output "Orientation set to $Orientation."
+        }
+
         # Print without confirmation if requested
         if ($NoConfirmation) {
             $printDoc.Print()
@@ -141,7 +164,11 @@ function Out-ClipboardToPrinter {
 
 # Add an option for silent printing without dialog
 function Out-ClipboardToPrinterSilent {
-    Out-ClipboardToPrinter -NoConfirmation
+    param(
+        [ValidateSet('Default', 'Portrait', 'Landscape')]
+        [string]$Orientation = 'Default'
+    )
+    Out-ClipboardToPrinter -Orientation $Orientation -NoConfirmation
 }
 
 # Add aliases for convenience

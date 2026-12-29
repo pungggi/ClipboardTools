@@ -32,6 +32,7 @@ ClipboardTools is a PowerShell module that enables direct printing of clipboard 
 
 - Print text from clipboard with automatic word wrapping
 - Print images from clipboard with automatic scaling
+- Choose paper orientation (portrait/landscape) via parameter or interactive prompt
 - Option to print silently without displaying a print dialog
 - Convenient aliases for quick access
 
@@ -42,11 +43,15 @@ ClipboardTools is a PowerShell module that enables direct printing of clipboard 
 Sends the current clipboard content (text or image) to a printer with a print dialog.
 
 ```powershell
-Out-ClipboardToPrinter [-NoConfirmation]
+Out-ClipboardToPrinter [-Orientation <Default|Portrait|Landscape>] [-NoConfirmation]
 ```
 
 #### Parameters
 
+- `-Orientation`: Paper orientation. Valid values: `Default`, `Portrait`, `Landscape`.
+  If omitted (and not printing silently), you are asked for the orientation before the print dialog appears.
+  Accepted answers: `d`/`p`/`l` or full words (`Portrait`, `Landscape`, also `Hochformat`/`Querformat`);
+  empty input keeps the printer default.
 - `-NoConfirmation`: Bypasses the print dialog and prints directly using default settings
 
 ### Out-ClipboardToPrinterSilent
@@ -54,7 +59,7 @@ Out-ClipboardToPrinter [-NoConfirmation]
 Sends the current clipboard content (text or image) to a printer without showing a print dialog.
 
 ```powershell
-Out-ClipboardToPrinterSilent
+Out-ClipboardToPrinterSilent [-Orientation <Default|Portrait|Landscape>]
 ```
 
 ## Aliases
@@ -90,12 +95,27 @@ pclips
 Out-ClipboardToPrinterSilent
 ```
 
+### Choose orientation before printing
+
+```powershell
+# Interactive: you are asked for the orientation before the dialog appears
+Print-Clipboard
+
+# Or set it directly:
+Print-Clipboard -Orientation Landscape
+Print-Clipboard -Orientation Portrait
+
+# Also works for silent printing:
+Out-ClipboardToPrinterSilent -Orientation Landscape
+```
+
 ## Notes
 
 - The module automatically detects whether the clipboard contains text or an image
 - Images are automatically scaled to fit the page while maintaining aspect ratio
 - Long text is automatically wrapped to fit the page width
 - Text that spans multiple pages will be printed correctly across pages
+- Orientation chosen via `-Orientation` or the interactive prompt is applied before printing; `Default` leaves the printer/driver setting untouched
 
 ## License
 
