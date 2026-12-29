@@ -43,23 +43,24 @@ ClipboardTools is a PowerShell module that enables direct printing of clipboard 
 Sends the current clipboard content (text or image) to a printer with a print dialog.
 
 ```powershell
-Out-ClipboardToPrinter [-Orientation <Default|Portrait|Landscape>] [-NoConfirmation]
+Out-ClipboardToPrinter [-Orientation <Default|Portrait|Landscape>] [-Copies <1..999>] [-NoConfirmation]
 ```
 
 #### Parameters
 
 - `-Orientation`: Paper orientation. Valid values: `Default`, `Portrait`, `Landscape`.
   If omitted (and not printing silently), you are asked for the orientation before the print dialog appears.
-  Accepted answers: `d`/`p`/`l` or full words (`Portrait`, `Landscape`, also `Hochformat`/`Querformat`);
-  empty input keeps the printer default.
+  Accepted answers: `p`/`l` or full words (`Portrait`, `Landscape`, also `Hochformat`/`Querformat`);
+  empty input prints in Portrait (printer default).
 - `-NoConfirmation`: Bypasses the print dialog and prints directly using default settings
+- `-Copies`: Number of copies to print (default: `1`). Applied both in the print dialog and in silent mode.
 
 ### Out-ClipboardToPrinterSilent
 
 Sends the current clipboard content (text or image) to a printer without showing a print dialog.
 
 ```powershell
-Out-ClipboardToPrinterSilent [-Orientation <Default|Portrait|Landscape>]
+Out-ClipboardToPrinterSilent [-Orientation <Default|Portrait|Landscape>] [-Copies <1..999>]
 ```
 
 ## Aliases
@@ -107,6 +108,16 @@ Print-Clipboard -Orientation Portrait
 
 # Also works for silent printing:
 Out-ClipboardToPrinterSilent -Orientation Landscape
+```
+
+### Print multiple copies
+
+```powershell
+# Print 3 copies (silently):
+pclips -Orientation Landscape -Copies 3
+
+# Also works with the dialog:
+pclip -Copies 3
 ```
 
 ## Notes

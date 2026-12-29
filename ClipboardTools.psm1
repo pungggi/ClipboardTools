@@ -6,6 +6,9 @@ function Out-ClipboardToPrinter {
         [ValidateSet('Default', 'Portrait', 'Landscape')]
         [string]$Orientation,
 
+        [ValidateRange(1, 999)]
+        [int]$Copies = 1,
+
         [switch]$NoConfirmation
     )
 
@@ -25,6 +28,10 @@ function Out-ClipboardToPrinter {
 
         # Create a PrintDocument object
         $printDoc = New-Object System.Drawing.Printing.PrintDocument
+
+        # Use exactly the requested number of copies (prevents the print dialog
+        # from pre-filling a remembered/driver value like 3 copies)
+        $printDoc.PrinterSettings.Copies = $Copies
 
         if ($containsImage) {
             # Handle image printing
@@ -124,28 +131,35 @@ function Out-ClipboardToPrinter {
             if ($NoConfirmation) {
                 $Orientation = 'Default'
             } else {
-                $answer = Read-Host "Paper orientation? [D]efault, [P]ortrait or [L]andscape"
+                $answer = Read-Host "Paper orientation? [P]ortrait (Enter for default) or [L]andscape"
                 switch -Regex ($answer.Trim().ToLower()) {
-                    '^(p|portrait|hochformat)' { $Orientation = 'Portrait' }
                     '^(l|landscape|quer)' { $Orientation = 'Landscape' }
-                    default { $Orientation = 'Default' }
+                    default { $Orientation = 'Portrait' }
                 }
             }
         }
 
-        if ($Orientation -ne 'Default') {
-            $printDoc.DefaultPageSettings.Landscape = ($Orientation -eq 'Landscape')
-            Write-Output "Orientation set to $Orientation."
+        if ($Orientation -eq 'Landscape') {
+            $printDoc.DefaultPageSettings.Landscape = $true
+            Write-Output "Orientation set to Landscape."
         }
 
         # Print without confirmation if requested
         if ($NoConfirmation) {
             $printDoc.Print()
         } else {
-            # Show print dialog
+            # Show print dialog (hidden top-most owner form ensures the dialog gets focus)
             $printDialog = New-Object System.Windows.Forms.PrintDialog
             $printDialog.Document = $printDoc
-            $result = $printDialog.ShowDialog()
+            $owner = New-Object System.Windows.Forms.Form
+            $owner.ShowInTaskbar = $false
+            $owner.WindowState = [System.Windows.Forms.FormWindowState]::Minimized
+            $owner.TopMost = $true
+            [void]$owner.Show()
+            $owner.Activate()
+            $result = $printDialog.ShowDialog($owner)
+            $owner.Close()
+            $owner.Dispose()
             
             if ($result -eq [System.Windows.Forms.DialogResult]::OK) {
                 $printDoc.Print()
@@ -166,9 +180,12 @@ function Out-ClipboardToPrinter {
 function Out-ClipboardToPrinterSilent {
     param(
         [ValidateSet('Default', 'Portrait', 'Landscape')]
-        [string]$Orientation = 'Default'
+        [string]$Orientation = 'Default',
+
+        [ValidateRange(1, 999)]
+        [int]$Copies = 1
     )
-    Out-ClipboardToPrinter -Orientation $Orientation -NoConfirmation
+    Out-ClipboardToPrinter -Orientation $Orientation -Copies $Copies -NoConfirmation
 }
 
 # Add aliases for convenience
